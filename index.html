@@ -314,7 +314,7 @@ function renderQuestion(q){
     }
   }
   return `<section class="q" data-n="${q.n}">
-    <div class="qtext"><span class="num">${q.n}.</span> ${q.text}</div>
+    <div class="qtext">${q.text}</div>
     ${inner}
     ${barra}
   </section>`;
@@ -574,7 +574,7 @@ function grade(){
     html += `<p style="margin:10px 0 0;color:#8c1020;font-weight:600">Fallaste ${falladas.length} pregunta(s). Repásalas abajo o pulsa "Repetir solo las fallidas".</p>
       <div class="list">` + falladas.map(id => {
         const q = byId[id];
-        return `<div class="wcard"><b>Pregunta ${id}.</b> ${q.text}<br>
+        return `<div class="wcard"><b>Pregunta</b> ${q.text}<br>
           <b>Tu respuesta:</b> ${userAnswerText(q, answers[id])}<br>
           <b>Correcta:</b> ${answerText(q)}</div>`;
       }).join('') + `</div>`;
