@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen Hacking Ético - Completo</title>
+<style>
+  :root{ --azul:#0b5cab; --ok:#1a7f37; --bad:#c1121f; --gris:#5b6570; --teal:#0aa5a5; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#eef2f7;color:#182430}
+  .wrap{max-width:980px;margin:0 auto;padding:22px 16px 70px}
+  h1{margin:0 0 4px;font-size:24px;color:var(--azul)}
+  .sub{margin:0 0 18px;color:var(--gris);font-size:14px}
+
+  .topbar{background:#fff;border:1px solid #d8e0ea;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;box-shadow:0 1px 2px rgba(16,32,48,.05)}
+  .toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:var(--azul);user-select:none;font-size:14px}
+  .toggle input{width:18px;height:18px;accent-color:var(--azul);cursor:pointer}
+  .filter{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--azul);font-size:14px}
+  .filter select{font:inherit;font-weight:600;border:1px solid #cfdae6;border-radius:8px;padding:7px 9px;background:#fff;color:#182430;cursor:pointer}
+  .badge{font-size:12.5px;font-weight:600;background:#e7f0fa;color:var(--azul);border-radius:999px;padding:4px 10px}
+  .badge.progress{background:#e6f7f7;color:var(--teal)}
+
+  .q{background:#fff;border:1px solid #d8e0ea;border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,32,48,.05)}
+  .q.ok{border-color:#9fd6ae;background:#f4fbf6}
+  .q.bad{border-color:#f0aab0;background:#fff6f6}
+  .qtext{font-weight:600;margin-bottom:10px;line-height:1.35}
+  .num{color:var(--azul)}
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .opt{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border-radius:8px;cursor:pointer;line-height:1.35}
+  .opt:hover{background:#f2f6fb}
+  .opt input{margin-top:3px;accent-color:var(--azul)}
+  .match{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:6px}
+  .mcol{display:flex;flex-direction:column;gap:8px;position:relative;z-index:2}
+  .mitem{background:#f7f9fc;border:1px solid #cfdae6;border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.3;cursor:pointer;transition:.12s}
+  .mitem:hover{border-color:var(--azul);background:#eef5fd}
+  .mitem.sel{border-color:var(--azul);background:#dcebfb;box-shadow:0 0 0 2px rgba(11,92,171,.25)}
+  .mitem.linked{border-color:var(--teal);background:#eafafa}
+  .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+  .hint{font-size:12.5px;color:var(--gris);margin-top:8px}
+
+  .instant-bar{margin-top:12px;display:flex;justify-content:flex-end}
+  .check-btn{background:var(--teal);padding:8px 16px;font-size:13px;border-radius:8px}
+  .check-btn:hover{filter:brightness(1.1)}
+  .check-btn:disabled{background:#c3d1dc;cursor:not-allowed;opacity:.7}
+
+  .fb{margin-top:10px;padding:9px 11px;border-radius:8px;font-size:13.5px;line-height:1.4}
+  .fb.okfb{background:#e7f6ec;color:#125c2c}
+  .fb.badfb{background:#fdeaea;color:#8c1020}
+  .actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--azul);color:#fff;transition:.15s}
+  button:hover{filter:brightness(1.08)}
+  button.sec{background:#5b6570}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #summary{display:none;background:#fff;border:1px solid #d8e0ea;border-left:6px solid var(--azul);border-radius:12px;padding:16px 18px;margin-bottom:18px}
+  #summary h2{margin:0 0 6px;font-size:19px}
+  .score{font-size:34px;font-weight:800;color:var(--azul)}
+  .score small{font-size:15px;color:var(--gris);font-weight:600}
+  .list{margin-top:12px;display:flex;flex-direction:column;gap:9px}
+  .wcard{background:#fff6f6;border:1px solid #f0c9cd;border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+  .wcard b{color:#8c1020}
+  .locked .mitem{pointer-events:none}
+  .locked .opt{pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Examen: Hacking Ético</h1>
+  <p class="sub">142 preguntas · opción simple, múltiple y de relacionar (une con líneas haciendo clic en un término y luego en su descripción).</p>
+
+  <div class="topbar">
+    <label class="toggle"><input type="checkbox" id="randomToggle"><span>🔀 Orden aleatorio</span></label>
+    <label class="toggle"><input type="checkbox" id="instantToggle"><span>✓ Comprobar al instante</span></label>
+    <label class="filter">Filtro:
+      <select id="filterSelect">
+        <option value="all">Todas</option>
+        <option value="match">Solo relacionar</option>
+        <option value="single">Solo opción simple</option>
+        <option value="multi">Solo opción múltiple</option>
+      </select>
+    </label>
+    <span class="badge" id="modeBadge">Modo: orden original</span>
+    <span class="badge progress" id="progressBadge" style="display:none"></span>
+  </div>
+
+  <div id="summary"></div>
+  <div id="exam"></div>
+  <div id="actions" class="actions">
+    <button id="btnGrade">Calificar examen</button>
+  </div>
+</div>
+
+<script>
+/* ================== DATOS (142 preguntas) ================== */
+const QUESTIONS = [
+{n:1,type:'multi',text:'¿Cuáles son dos mejores prácticas utilizadas para proteger las API? (Elige dos.)',options:['Utilice bibliotecas estándar y de buena reputación para crear las API','Hacer obligatoria la documentación interna de la API','Discutir el desarrollo de API de la empresa (o cualquier otro desarrollo de aplicaciones) en foros públicos','Servicios API seguros para proporcionar solo puntos finales HTTP','Mantenga la implementación de la API y la seguridad de la API en un solo nivel, lo que permite al desarrollador de la API trabajar en ambas facetas simultáneamente'],correct:[0,1]},
+{n:2,type:'single',text:'¿Qué tipo de actores de amenazas utilizan ataques de delitos cibernéticos para promover lo que creen?',options:['patrocinado por el estado','hacktivistas','crimen organizado','amenazas internas'],correct:1},
+{n:3,type:'single',text:'Una empresa realizó una prueba de penetración hace 6 meses. Sin embargo, han adquirido nuevos firewalls y servidores para fortalecer la red y aumentar la capacidad. ¿Por qué un administrador solicitaría una nueva prueba de penetración?',options:['La superficie de ataque ha cambiado con el nuevo equipo añadido.','Los servidores requieren una evaluación de rendimiento independiente.','Los datos principales se han trasladado a la infraestructura de la nube.','Se han implementado nuevas aplicaciones basadas en la nube.'],correct:0},
+{n:4,type:'single',text:'Un administrador de red realiza una prueba de penetración para una empresa que vende piezas de computadora a través de una tienda en línea. El primer paso es descubrir quién es el propietario del nombre de dominio que utiliza la empresa. ¿Qué herramienta de prueba de penetración se puede utilizar para hacer esto?',options:['h8mail','Maltego','WHOIS','Exif'],correct:2},
+{n:5,type:'single',text:'Un probador de penetración quiere descubrir rápidamente todos los hosts en vivo en la red 192.168.0.0/24. ¿Qué comando puede realizar el barrido de ping usando la herramienta nmap?',options:['nmap 192.168.1.0/24 -abierto','nmap -sP 192.168.0.0/24','nmap -sV 192.168.0.255','nmap -sn 192.168.0.0/24','nmap -p 1-65535 host local'],correct:3,alsoAccept:[1]},
+{n:6,type:'single',text:'Un probador de penetración ejecuta el comando nmap -sF -p 80 192.168.1.1 contra un host de Windows y recibe un paquete RST de respuesta. ¿Qué conclusión se puede sacar sobre el estado del puerto 80?',options:['indeterminado ya que esta es una respuesta predeterminada en un sistema Windows','El puerto 80 está abierto','El puerto 80 está cerrado','El puerto 80 está abierto/filtrado'],correct:0},
+{n:7,type:'single',text:'¿Qué herramienta común utilizan los probadores de penetración para crear paquetes?',options:['h8mail','pip3','nmap','Recon-ng','escápula'],correct:4},
+{n:8,type:'single',text:'¿Por qué un evaluador debería utilizar técnicas de limitación de consultas al ejecutar una prueba de penetración autorizada en una red en vivo?',options:['limitar el ancho de banda en aplicaciones con muchos recursos','para reducir la cantidad de hilos de ataque que se envían al objetivo al mismo tiempo','Limitar el ancho de banda en los escáneres antivirus y de malware en tiempo real','para crear una superficie de ataque más grande en el objetivo'],correct:1},
+{n:9,type:'single',text:'¿Por qué una organización contrataría un equipo rojo?',options:['Instalar equipos para proteger contra intrusiones físicas','desempeñar el papel de actor de amenazas exponiendo vulnerabilidades relacionadas con la tecnología','defender a la organización contra las amenazas a la ciberseguridad','Evaluar el trabajo del equipo de seguridad de la organización'],correct:3,alsoAccept:[1]},
+{n:10,type:'match',text:'Relacione el término del sector de la salud con la descripción respectiva.',left:[{id:'a',t:'Proveedor de atención médica'},{id:'b',t:'Plan de salud'},{id:'c',t:'Asociados comerciales'},{id:'d',t:'Centro de intercambio de información sanitaria'}],right:[{id:'r1',t:'Una persona u organización que brinda servicios médicos o para pacientes.'},{id:'r2',t:'Un programa gubernamental que paga la atención médica.'},{id:'r3',t:'Una persona u organización que realiza ciertas funciones que implican el uso de PHI en nombre de una entidad cubierta o proporciona servicios a ella.'},{id:'r4',t:'Una entidad que procesa información de salud no estándar que recibe de otra entidad en un formato estándar.'}],rightOrder:['r3','r1','r4','r2'],correct:{a:'r1',b:'r2',c:'r3',d:'r4'}},
+{n:11,type:'multi',text:'¿Cuáles son los dos elementos que normalmente aparecen en el anverso de una tarjeta de crédito? (Elige dos.)',options:['fecha de nacimiento','microchip integrado','banda magnética','número de cuenta principal','código de seguridad de la tarjeta'],correct:[1,3]},
+{n:12,type:'single',text:'¿Qué se puede utilizar para documentar el cronograma de pruebas en un documento de reglas de participación?',options:['OWASP ZAP','Diagramas de Gantt y estructuras de desglose del trabajo','Recon-ng','Suite Burp'],correct:1},
+{n:13,type:'multi',text:'Una empresa de ciberseguridad ha sido contratada por una organización para realizar pruebas de penetración. Las pruebas requieren un método seguro para transferir datos a través de una red. ¿Qué dos protocolos podrían utilizarse para realizar esta tarea? (Elige dos.)',options:['SFTP','PGP','SCP','S/MIME','HTTPS'],correct:[0,2]},
+{n:14,type:'match',text:'Relacione la metodología y el estándar de las pruebas de penetración con la descripción respectiva.',left:[{id:'a',t:'OWASP WSTG'},{id:'b',t:'OSSTMM'},{id:'c',t:'MITRE ATT&CK'},{id:'d',t:'NIST'}],right:[{id:'r1',t:'Compilación de fases de alto nivel de pruebas de seguridad de aplicaciones web que profundiza en los métodos de prueba; la usan sobre todo los evaluadores desde la perspectiva de pruebas de seguridad de aplicaciones web.'},{id:'r2',t:'Metodología de pruebas de seguridad revisada por pares mantenida por el Instituto de Seguridad y Metodologías Abiertas (ISECOM); utiliza un documento que establece pruebas de seguridad repetibles y consistentes.'},{id:'r3',t:'Recurso para aprender sobre las tácticas, técnicas y procedimientos (TTP) de un adversario; es una colección de matrices de tácticas, técnicas y subtécnicas usadas con fines ofensivos y defensivos.'},{id:'r4',t:'Documento creado para proporcionar a las organizaciones pautas sobre la planificación y realización de pruebas de seguridad de la información; se considera un estándar de la industria.'}],rightOrder:['r2','r4','r1','r3'],correct:{a:'r1',b:'r2',c:'r3',d:'r4'}},
+{n:15,type:'multi',text:'¿Cuáles son las tres prácticas que se adoptan comúnmente al configurar un entorno de laboratorio de pruebas de penetración? (Elige tres.)',options:['Utilice un honeypot para todas las pruebas realizadas desde las plataformas de ataque físico','asegúrese de que cuando algo falle, se pueda determinar cómo y por qué sucedió','Crear el entorno de pruebas de penetración utilizando máquinas virtuales y conmutadores virtuales','Utilice un entorno abierto para permitir el libre paso de paquetes de ataque a las máquinas de destino','Crear el entorno de prueba de penetración utilizando equipos físicos e interruptores para enrutar los paquetes libremente','Utilice un entorno cerrado para todos los fines de prueba'],correct:[1,2,5]},
+{n:16,type:'single',text:'Una organización quiere probar su vulnerabilidad ante un empleado con privilegios de red que accede a la red de forma maliciosa. ¿Qué tipo de prueba de penetración se debe utilizar para probar esta vulnerabilidad?',options:['caja blanca','caja negra','blue-box','caja gris'],correct:3},
+{n:17,type:'multi',text:'Se está preparando una penetración para ejecutar el exploit EternalBlue usando Metasploit contra un objetivo con una dirección IP de 10.0.0.1/8 desde la PC de origen con una dirección IP de 10.0.0.111/8. ¿Qué dos comandos se deben ingresar antes de poder ejecutar el comando de explotación? (Elige dos.)',options:['establezca LHOST 10.0.0.1','establecer OBJETIVO 10.0.0.111','establezca LHOST 1.0.0.111','establezca RHOST 10.0.0.1','establezca RHOST 1.0.0.111','establecer OBJETIVO 1.0.0.1'],correct:[3,2]},
+{n:18,type:'single',text:'Un probador de penetración ejecuta el comando Nmap NSE script nmap --script smtp-open-relay.nse 10.0.0.1 en una PC Kali Linux. ¿Cuál es el propósito de ejecutar este script?',options:['para comprobar si la autenticación SMTP está comprometida en el servidor de destino','para comprobar las configuraciones de relé abierto en el servidor de destino','para comprometer cualquier cadena de la comunidad snmp en la PC de destino','para comprometer cualquier relé abierto en el servidor de destino'],correct:1},
+{n:19,type:'single',text:'¿Qué intenta lograr el probador de penetración ejecutando este exploit? use auxiliary/scanner/ftp/anonymous · set RHOSTS 172.16.20.136 · exploit → [+] 172.16.20.136:21 - Anonymous READ (220 (vsFTPd 3.0.3))',options:['para enumerar el inicio de sesión FTP en el sistema de destino','para comprobar si el sistema de destino permitirá el inicio de sesión anónimo mediante FTP','comprometer el sistema de destino para una sesión remota','lanzar 220 paquetes de datos fragmentados al puerto FTP del sistema de destino'],correct:1},
+{n:20,type:'single',text:'Un probador de penetración implementa un AP no autorizado en la infraestructura inalámbrica de destino. ¿Cuál es el primer paso que se debe dar para obligar a los clientes inalámbricos a conectarse al AP fraudulento?',options:['enviar balizas DNS falsas','falsificar la dirección MAC del AP no autorizado','configure la clave PSK para que coincida con los clientes','enviar marcos de desautenticación a los clientes'],correct:3},
+{n:21,type:'multi',text:'Un estudiante de ciberseguridad está aprendiendo sobre el Social-Engineer Toolkit (SET) y ha descubierto que esta herramienta se puede utilizar para lanzar varios ataques de ingeniería social. ¿Cuáles dos ataques de ingeniería social se pueden lanzar usando SET?',options:['Crear una carga útil y un oyente','Phishing en Google','Secuestrador simple','Actualización flash falsa','Generador de medios infecciosos'],correct:[0,4]},
+{n:22,type:'single',text:'Un actor de amenazas falsificó el número de teléfono del director de Recursos Humanos y llamó al servicio de asistencia informática con un problema de inicio de sesión. El actor de la amenaza afirma ser el director y quiere que el servicio de asistencia cambie la contraseña. ¿Qué método de influencia utiliza este ciberdelincuente?',options:['escasez','prueba social','miedo','autoridad'],correct:3},
+{n:23,type:'single',text:'¿Qué afirmación describe correctamente un tipo de ataque físico de ingeniería social?',options:['El phishing en contenedores de basura se refiere a un actor de amenazas que busca información privada de las víctimas en contenedores de basura y reciclaje.','Las técnicas de ingeniería social, el software y el hardware pueden realizar ataques de clonación de insignias.','Los ataques de tailgating y piggybacking solo se pueden derrotar mediante el uso de vestíbulos de control junto con autenticación multifactor.','Los ataques de surf de hombros se realizan sólo a una corta distancia entre el actor de la amenaza y la víctima.'],correct:2},
+{n:24,type:'single',text:'¿Cuál es una característica de un ataque de pharming?',options:['Un actor de amenazas redirige a una víctima desde un sitio web válido a un sitio malicioso de apariencia legítima','un tipo de ataque en el que un ingeniero social se hace pasar por otra persona para tener acceso físico a los sistemas de una organización','Un ataque de ingeniería social llevado a cabo en una conversación telefónica','un tipo de ataque en el que el actor de la amenaza obtiene datos confidenciales de la víctima utilizando binoculares o incluso un telescopio'],correct:0},
+{n:25,type:'single',text:'¿Qué tipo de ataque de ingeniería social se puede prevenir desarrollando políticas como la actualización periódica de aplicaciones antimalware y el uso de navegadores virtuales seguros y con poca conectividad con el resto del sistema y el resto de la red?',options:['tailgating','abrevadero','vishing','Phishing por SMS'],correct:1},
+{n:26,type:'single',text:"Un atacante ingresa la cadena 'John' o '1=1' en un formulario web que está conectado a un servidor SQL back-end, lo que hace que el servidor muestre todos los registros en la tabla de la base de datos. ¿Qué tipo de ataque de inyección SQL se utilizó en este escenario?",options:['Inyección SQL basada en errores','inyección SQL inferencial','inyección SQL booleana','Inyección SQL fuera de banda'],correct:2},
+{n:27,type:'multi',text:'¿Cuáles son dos ejemplos de consultas inmutables que deberían utilizarse como mitigación de vulnerabilidades de inyección SQL? (Elige dos.)',options:['consultas estáticas','consultas de retardo de tiempo','consultas parametrizadas','consultas en banda','consultas apiladas'],correct:[0,2]},
+{n:28,type:'single',text:'Un atacante ingresa la cadena 192.168.78.6;cat/etc/httpd/httpd.conf en una aplicación web alojada en un servidor Linux. ¿Qué tipo de ataque ocurrió?',options:['secuestro de sesión','redirigir ataque','Inyección SQL','inyección de comando'],correct:3},
+{n:29,type:'multi',text:'¿Cuáles dos métodos de autenticación en la nube mal configurados podrían aprovechar un activo en la nube? (Elige dos.)',options:['autenticación federada','autenticación biométrica','Implementaciones de gestión de identidad y acceso (IAM)','Interfaz de gestión de plataforma inteligente (IPMI)','autenticación local'],correct:[0,4]},
+{n:30,type:'match',text:'Haga coincidir el ataque a la nube con la descripción.',left:[{id:'a',t:'Recolección de credenciales'},{id:'b',t:'Escalada de privilegios'},{id:'c',t:'Adquisición de cuenta'}],right:[{id:'r1',t:'Acto de recopilar y robar nombres de usuario, contraseñas, tokens, PIN y cualquier otro tipo de credenciales válidas mediante violaciones de infraestructura.'},{id:'r2',t:'Acto de explotar un error o falla de diseño en una aplicación de software o firmware para obtener acceso a recursos que normalmente habrían estado protegidos.'},{id:'r3',t:'Cuando un actor de amenazas obtiene acceso a una cuenta de usuario o aplicación y la usa para luego obtener acceso a más cuentas e información.'}],rightOrder:['r3','r1','r2'],correct:{a:'r1',b:'r2',c:'r3'}},
+{n:31,type:'single',text:'¿Cuál es el propósito de utilizar el comando smtp-user-enum -M VRFY -u snp -t 10.0.0.1 en Kali Linux?',options:['para iniciar una conversación SMTP con un servidor de correo electrónico 10.0.0.1','para iniciar una conexión de seguridad de la capa de transporte (TLS) a un servidor de correo electrónico 10.0.0.1','para verificar si existe un determinado usuario en el servidor SMTP 10.0.0.1','para comprometer el servidor de retransmisión abierta SMTP 10.0.0.1'],correct:2},
+{n:32,type:'match',text:'Haga coincidir la herramienta de prueba de seguridad del dispositivo móvil con la descripción.',left:[{id:'a',t:'Suite Burp'},{id:'b',t:'Drozer'},{id:'c',t:'Aguja'},{id:'d',t:'ApkX'}],right:[{id:'r1',t:'Puede probar aplicaciones móviles y determinar cómo se comunican con servicios web y API.'},{id:'r2',t:'Plataforma y marco de pruebas de Android que proporciona acceso a numerosos exploits para atacar plataformas Android.'},{id:'r3',t:'Marco de código abierto que se utiliza para probar la seguridad de las aplicaciones iOS.'},{id:'r4',t:'Herramienta que permite descompilar archivos de paquetes de aplicaciones de Android.'}],rightOrder:['r4','r2','r1','r3'],correct:{a:'r1',b:'r2',c:'r3',d:'r4'}},
+{n:33,type:'match',text:'Haga coincidir el ataque al dispositivo móvil con la descripción.',left:[{id:'a',t:'Análisis de Sandbox'},{id:'b',t:'Spamming'},{id:'c',t:'Ingeniería inversa'}],right:[{id:'r1',t:'Puede permitir que un actor de amenazas eluda los mecanismos de control de acceso implementados por Android, Apple iOS y los desarrolladores de aplicaciones móviles.'},{id:'r2',t:'Presenta a los usuarios enlaces para redirigirlos a sitios maliciosos para robar información confidencial o instalar malware.'},{id:'r3',t:'Proceso de analizar una aplicación móvil para extraer información sobre el código fuente, comprender su arquitectura y potencialmente manipular el dispositivo.'}],rightOrder:['r2','r3','r1'],correct:{a:'r1',b:'r2',c:'r3'}},
+{n:34,type:'multi',text:'¿Cuáles dos afirmaciones sobre Bluetooth Low Energy (BLE) son verdaderas? (Elige dos.)',options:['Todos los dispositivos habilitados para BLE implementan funciones criptográficas.','BLE implica un proceso de cinco fases para establecer una conexión.','Los actores de amenazas pueden escuchar anuncios BLE y aprovechar configuraciones incorrectas.','La publicidad BLE se puede interceptar utilizando antenas y equipos especializados.','El emparejamiento BLE se realiza mediante aplicaciones móviles.'],correct:[2,3]},
+{n:35,type:'match',text:'Relacione la práctica del código inseguro con la descripción.',left:[{id:'a',t:'Credenciales codificadas'},{id:'b',t:'Comentarios en el código fuente'},{id:'c',t:'Falta de manejo de errores y manejo de errores demasiado detallado'},{id:'d',t:'API no protegidas'}],right:[{id:'r1',t:'Una falla catastrófica que un atacante puede aprovechar para comprometer completamente una aplicación o el sistema subyacente.'},{id:'r2',t:'Los desarrolladores incluyen información en el código fuente que podría proporcionar demasiada información y podría ser aprovechada por un atacante.'},{id:'r3',t:'Tipo de debilidad y mala práctica de seguridad que puede proporcionar información para ayudar a un atacante a realizar ataques adicionales al sistema objetivo.'},{id:'r4',t:'Muchas APIS carecen de controles adecuados y son difíciles de monitorear; su amplitud y complejidad dificultan la automatización de pruebas de seguridad efectivas.'}],rightOrder:['r3','r1','r4','r2'],correct:{a:'r1',b:'r2',c:'r3',d:'r4'}},
+{n:36,type:'single',text:'¿Qué utilidad C2 se puede utilizar para crear múltiples shells inversos?',options:['Planta WMI','Trevor C2','Socat','Wsc2'],correct:2},
+{n:37,type:'multi',text:'El sistema atacante tiene un oyente (puerto abierto) y la víctima inicia una conexión de regreso al sistema atacante (IP 192.168.77.9, puerto 666). ¿Cuáles dos recursos pueden crear este tipo de actividad maliciosa? (Elige dos.)',options:['Imperio','Sistemas internos','Perro de sangre','Estela','Gato de red'],correct:[0,4]},
+{n:38,type:'match',text:'Haga coincidir el módulo/script PowerSploit con la descripción respectiva.',left:[{id:'a',t:'Invocar-Portscan'},{id:'b',t:'Encendido'},{id:'c',t:'Vista de potencia'},{id:'d',t:'Obtener credencial de bóveda'},{id:'e',t:'Establecer proceso crítico'}],right:[{id:'r1',t:'Realiza un escaneo de puerto TCP simple utilizando sockets regulares, basado de manera bastante vaga en Nmap.'},{id:'r2',t:'Actúa como centro de intercambio de información sobre controles comunes de escalada de privilegios, junto con algunos vectores de uso de armas.'},{id:'r3',t:'Realiza enumeración y explotación de dominios de red y Windows.'},{id:'r4',t:'Muestra objetos de credenciales de Windows Vault, incluidas credenciales web de texto sin formato.'},{id:'r5',t:'Hace que la máquina aparezca en pantalla azul al salir de PowerShell.'}],rightOrder:['r4','r1','r5','r3','r2'],correct:{a:'r1',b:'r2',c:'r3',d:'r4',e:'r5'}},
+{n:39,type:'multi',text:'¿Cuáles dos herramientas pueden crear una conexión remota con un sistema comprometido? (Elige dos.)',options:['Mapa N','Mimikatz','Metasploit','Perro de sangre','Sistemas internos'],correct:[2,4]},
+{n:40,type:'multi',text:'¿Cuáles son las dos opciones de módulos/scripts de PowerSploit? (Elige dos.)',options:['Obtener elemento infantil','Obtener pulsaciones de teclas','Get-HotFix','Obtener proceso','Obtener paquetes de seguridad'],correct:[1,4]},
+{n:41,type:'single',text:'¿Por qué es importante utilizar el Sistema Común de Puntuación de Vulnerabilidades (CVSS) para hacer referencia a las calificaciones de vulnerabilidades identificadas al preparar el informe final de pruebas de penetración?',options:['Está autorizado por gobiernos de todo el mundo.','Es un estándar internacional para enumerar vulnerabilidades conocidas públicamente.','Es fácil de usar.','Ha sido adoptado por muchas herramientas, proveedores y organizaciones'],correct:3},
+{n:42,type:'single',text:'Una empresa contrata a un profesional para realizar pruebas de penetración. El evaluador ha identificado y verificado que una aplicación web es vulnerable a la inyección SQL y a ataques de secuencias de comandos entre sitios. ¿Qué medida de control técnico debe recomendar el evaluador a la empresa?',options:['remediación a nivel de proceso','Control de acceso basado en roles (RBAC)','autenticación multifactor','Sanitización de la entrada del usuario'],correct:3},
+{n:43,type:'single',text:'El departamento de seguridad informática de una empresa ha desarrollado una política de acceso al centro de datos. La política especifica que el centro de datos está bloqueado entre las 5:30 p. m. y las 7:45 a. m. todos los días, excepto para el acceso de emergencia aprobado por el administrador de TI. ¿Cuál es el control operativo implementado?',options:['vacaciones obligatorias','rotación laboral','restricciones de hora del día','formación de usuarios'],correct:2},
+{n:44,type:'single',text:'Una auditoría de seguridad de una empresa recomienda que la empresa implemente una autenticación multifactor para el acceso al centro de datos. ¿Qué solución lograría el objetivo?',options:['vestíbulo de control de acceso','controles biométricos','videovigilancia','requisitos mínimos de contraseña'],correct:1},
+{n:45,type:'multi',text:'¿Cuáles son tres ejemplos de los elementos que un probador de penetración debe limpiar de los sistemas como parte del proceso de limpieza posterior al acoplamiento? (Elige tres.)',options:['contraseñas dadas','diagramas de red','conchas','herramientas','parches del sistema','credenciales creadas por el evaluador'],correct:[0,2,5],altCorrect:[[2,3,5]]},
+{n:46,type:'single',text:'¿Qué estructura de datos de Python se utiliza? car = { "brand": "Ford", "model": "Mustang", "year": 1964 }',options:['diccionario','array','lista','árbol'],correct:0},
+{n:47,type:'single',text:'¿Qué declaración describe el concepto de shell Bash en sistemas operativos?',options:['Bash shell es un shell de comandos que solo admite la ejecución de comandos interactivos.','Bash shell es una GUI de Linux.','Bash shell es una GUI que se puede utilizar en sistemas operativos.','Bash shell es un shell de comandos y un intérprete de idioma para un sistema operativo'],correct:3},
+{n:48,type:'multi',text:'¿Cuáles tres herramientas se pueden utilizar para realizar reconocimiento pasivo? (Elige tres.)',options:['Mapa N','Excavar','Enum4linux','Mapa zen','Anfitrión','Búsqueda de N'],correct:[1,4,5]},
+{n:49,type:'single',text:'Un atacante utiliza a John el Destripador para descifrar un archivo de contraseñas. El atacante emitió el comando ~$ john --list=formats en Kali Linux. ¿Qué información intenta encontrar el atacante?',options:['el formato de línea de comando para descifrar un archivo de contraseña','El formato del archivo de contraseña','los formatos de texto cifrado admitidos por la versión actual','el formato de salida compatible con la versión actual'],correct:2},
+{n:50,type:'multi',text:'¿Cuáles son dos marcos de explotación? (Elige dos.)',options:['BeEF','Cadenas proxy','Tor','Metasploit','Cifrado'],correct:[0,3]},
+{n:51,type:'single',text:'Un cliente utiliza Infraestructura como Servicio (IaaS) como implementación en la nube. Por lo tanto, el cliente es responsable de los datos, las aplicaciones, el entorno de ejecución, el middleware, las máquinas virtuales (VM), los contenedores y los sistemas operativos de las VM alojadas en la nube. ¿Qué debe hacer el cliente antes de probar la seguridad de los servicios en la nube?',options:['Realiza la prueba de penetración en horas de baja actividad e informa de los resultados al proveedor de la nube.','Realiza la prueba de estrés antes de la prueba de penetración e informa los resultados al proveedor de la nube.','Obtenga directrices detalladas sobre cómo realizar evaluaciones de seguridad y pruebas de penetración del proveedor de la nube.','Desactive el cifrado de extremo a extremo para poder realizar la prueba de penetración.'],correct:2},
+{n:52,type:'multi',text:'Un especialista en pruebas de penetración quiere escanear sigilosamente un cortafuegos en busca de puertos abiertos. ¿Cuáles son los dos comandos de nmap más adecuados para esta tarea? (Elige dos).',options:['nmap 192.168.1.1 -f','nmap 192.168.1.1 -O','nmap 192.168.1.1 -A','nmap 192.168.1.1 -F','nmap 192.168.1.1 -n','nmap 192.168.1.1 mtu 32'],correct:[0,5]},
+{n:53,type:'single',text:'La gestión de riesgos comprende la tolerancia y el apetito por el riesgo, la evaluación de riesgos, la aceptación de riesgos y la mitigación de riesgos. ¿Qué afirmación describe correctamente el término gestión de riesgos?',options:['La tolerancia y el apetito por el riesgo consisten en el cálculo del nivel de riesgo actual.','La aceptación del riesgo es el nivel de riesgo que una organización está dispuesta a asumir.','La evaluación de riesgos incluye las medidas para reducir el riesgo.','La mitigación de riesgos es el proceso de determinar un nivel de riesgo aceptable.'],correct:1},
+{n:54,type:'single',text:'Consulte la exposición. ¿Cuál es la ventaja de crear un entorno de penetración, como se muestra en la exposición?',options:['Se trata de un entorno abierto que permite que los paquetes fluyan libremente entre los dispositivos.','Se trata de un entorno cerrado que enruta los paquetes a través de un conmutador físico.','Se trata de un entorno cerrado que permite realizar diferentes ataques y enviar paquetes IP entre máquinas virtuales sin que dichos paquetes salgan del sistema físico.','Se trata de un entorno abierto que permite la implementación y recuperación de los dispositivos que se están probando mediante métodos rápidos de copia de seguridad y recuperación.'],correct:2},
+{n:55,type:'single',text:'Consulte la imagen. ¿Qué intenta lograr el especialista en pruebas de penetración?',options:['robar el valor hash de las credenciales de un usuario y usarlo para crear una nueva sesión de usuario en la misma red.','manipular los datos que se transfieren realizando corrupción o modificación de datos','para suplantar una dirección MAC autorizada y eludir una configuración NAC','Manipular tickets Kerberos basándose en hashes disponibles comprometiendo un sistema vulnerable y obteniendo las credenciales de usuario locales y los hashes de contraseñas'],correct:3},
+{n:56,type:'single',text:'Se está realizando una prueba de penetración de caja negra en la red de un cliente. El evaluador no tiene acceso físico a la red del cliente, pero se encuentra en el exterior. ¿Qué herramienta de Kali Linux puede usar el evaluador para comprometer la red Wi-Fi y descifrar las claves de cifrado?',options:['craqueo de aire','escapo','Wireshark','Nmap'],correct:0},
+{n:57,type:'multi',text:'¿Cuáles tres herramientas se pueden utilizar en un ataque de vishing? (Elija tres).',options:['Carne de res','Asterisk','Nikto','COLOCAR','Spoofapp','Neso','SpoofCard'],correct:[1,4,6]},
+{n:58,type:'single',text:'¿Qué método de influencia es un fenómeno psicológico en el que un individuo no puede determinar el modo de comportamiento apropiado?',options:['semejanza','autoridad','miedo','Prueba Social'],correct:3},
+{n:59,type:'single',text:'¿Por qué es importante validar y filtrar los valores de ID de sesión no válidos en una aplicación web?',options:['para prevenir ataques en ruta','para evitar que los atacantes intercepten las sesiones','para evitar que los atacantes predigan los ID de sesión','para prevenir una mayor explotación de otras vulnerabilidades de las aplicaciones web'],correct:3},
+{n:60,type:'multi',text:'¿Qué dos elementos se pueden investigar para ayudar a detectar un ataque de robo de cuenta en la nube? (Elija dos).',options:['ubicación de inicio de sesión','intentos de inicio de sesión fallidos','correos electrónicos de usuarios','patrones normales de intercambio de archivos','conexiones VPN entrantes'],correct:[0,1]},
+{n:61,type:'single',text:'¿Qué utilidad de C2 está basada en Python y utiliza WebSockets?',options:['WMImplant','Socat','Wsc2','Twitter'],correct:2},
+{n:62,type:'multi',text:'¿Cuáles de las siguientes dos opciones son comandos de PowerShell? (Elige dos).',options:['Obtener ubicación','Obtener servicio','Obtener captura de pantalla cronometrada','Obtener contraseña de GPPP','Obtener copia de sombra de volumen'],correct:[0,1]},
+{n:63,type:'single',text:'¿Qué conjunto de herramientas de interfaz de línea de comandos basadas en Windows pueden ejecutar comandos para revelar información sobre los procesos en ejecución y detener o finalizar servicios?',options:['Sistemas internos','Sabueso','Imperio','WinRM'],correct:3},
+{n:64,type:'single',text:'¿Qué herramienta se puede utilizar para enumerar los recursos compartidos SMB y las implementaciones vulnerables de Samba?',options:['Excavar','Censys','Reconocimiento','Enum4linux'],correct:3},
+{n:65,type:'single',text:'Un ciberdelincuente utiliza una cuenta de usuario válida y lanza un ataque para extraer los hashes de las credenciales de la cuenta de servicio sin enviar paquetes IP adicionales a la víctima y sin poseer credenciales de administrador de dominio. ¿Qué tipo de ataque posterior a la explotación se está ejecutando?',options:['En ruta','Suplantación de MAC','Kerberoasting','envenenamiento de caché ARP'],correct:2},
+{n:66,type:'single',text:'Consulte la imagen. Un atacante está llevando a cabo un ataque XSS reflejado contra un servidor vulnerable. Cada flecha de color representa un paso de este ataque. ¿Qué orden de colores representa el progreso del ataque?',options:['verde, negro, amarillo, azul, rojo','rojo, negro, amarillo, azul, verde','azul, rojo, negro, amarillo, verde','verde, azul, rojo, negro, amarillo'],correct:3},
+{n:67,type:'single',text:'Un sistema de gestión de seguridad se prepara para implementar una nueva configuración en un cortafuegos, lo que implica reconstruir las listas de control de acceso y las reglas de seguridad. Un atacante dispone de un margen de tiempo muy reducido para eludir los controles de seguridad del cortafuegos hasta que las nuevas reglas entren en vigor. ¿Qué tipo de vulnerabilidad está explotando el atacante?',options:['credenciales codificadas','manejo inadecuado de errores','inclusión remota de archivos','condición de carrera'],correct:3},
+{n:68,type:'multi',text:'¿Cuáles dos ataques de ingeniería social se pueden lanzar utilizando BeEF? (Elija dos).',options:['Barra de notificación falsa','Vector de ataque basado en Arduino','Crea una carga útil y un oyente.','Vectores de ataque de Powershell','Suplantación de identidad de Google'],correct:[0,4]},
+{n:69,type:'single',text:'Un especialista en pruebas de penetración está preparando el informe final tras completar las pruebas. Una de las medidas correctivas recomendadas consiste en cerrar puertos y servicios innecesarios, eliminar software superfluo y deshabilitar puertos no utilizados. ¿Qué tipo de control de ciberseguridad se recomienda?',options:['control físico','control técnico','control operativo','control administrativo'],correct:1},
+{n:70,type:'single',text:'Una empresa contrata a un especialista en pruebas de penetración para evaluar la seguridad de su departamento de servicios de TI. En el informe final, el especialista recomienda que la empresa implemente un control de acceso basado en roles para los sistemas del centro de datos. ¿Qué tipo de control se recomienda?',options:['físico','operacional','técnico','administrativo'],correct:2},
+{n:71,type:'single',text:'Una empresa contrata a un especialista en pruebas de penetración para realizar una evaluación de vulnerabilidades en aplicaciones web. El especialista ha completado las pruebas requeridas y limpiado los sistemas objetivo. ¿Qué paso se debe seguir antes de finalizar la asignación?',options:['Desactive todas las herramientas de prueba.','Eliminar los shells generados en sistemas explotados.','Elimine todas las cuentas de usuario que se hayan creado durante las pruebas.','Solicite al personal de la empresa que verifique que las labores de limpieza sean suficientes.'],correct:3},
+{n:72,type:'multi',text:'¿Cuáles tres aplicaciones se utilizan para descifrar contraseñas? (Elige tres).',options:['Reconocimiento','Caín','Shodan','CeWL','Hashcat','Juan el Destripador'],correct:[1,4,5]},
+{n:73,type:'single',text:'Un especialista en pruebas de penetración está realizando una prueba de penetración de caja gris para una organización. El especialista desea evaluar las vulnerabilidades de un dispositivo IoT enviando un paquete inválido a un servicio propietario que escucha en el puerto TCP 2984. ¿Qué herramienta puede usar el especialista para enviar un paquete con campos personalizados y observar la respuesta del dispositivo IoT?',options:['Escapo','Recon-NG','Shodan','Nmap'],correct:0},
+{n:74,type:'single',text:'Un especialista en pruebas de penetración busca un marco de trabajo que proporcione una matriz de tácticas y técnicas comunes utilizadas por los atacantes, junto con las medidas de mitigación recomendadas. ¿Qué marco de trabajo será el más adecuado para proporcionar la información necesaria?',options:['INGLETE','OWASP WSTG','NIST SP 800-15','ISSAF'],correct:0},
+{n:75,type:'single',text:'Un atacante ha robado un iPhone e intenta desbloquearlo para acceder a recursos que normalmente estarían protegidos. ¿Qué tipo de ataque está realizando?',options:['escalada de privilegios','ataques al servicio de metadatos','ataques de canal lateral','recolección de credenciales'],correct:0},
+{n:76,type:'match',text:'Relaciona el comando nmap de Kali con la descripción.',left:[{id:'a',t:'nmap -sT'},{id:'b',t:'nmap -sF'},{id:'c',t:'nmap -sS'},{id:'d',t:'nmap -sn'},{id:'e',t:'nmap -sV'}],right:[{id:'r1',t:'Escaneo de conexión TCP.'},{id:'r2',t:'Escaneo TCP FIN.'},{id:'r3',t:'Escaneo TCP SYN.'},{id:'r4',t:'Análisis de detección de host.'},{id:'r5',t:'Determinar información del servicio y su versión.'}],rightOrder:['r2','r4','r1','r5','r3'],correct:{a:'r1',b:'r2',c:'r3',d:'r4',e:'r5'}},
+{n:77,type:'single',text:'¿Qué error de configuración en el IoT permitiría a los ciberdelincuentes obtener información confidencial del sistema y de la red subyacente en los dispositivos IoT?',options:['mensajes de error y manejo de depuración','certificados digitales','servicio de metadatos mal configurado','canales laterales'],correct:0},
+{n:78,type:'multi',text:'¿Cuáles son tres ejemplos de actividades adicionales posteriores a la entrega del informe que deben seguirse después de que un evaluador haya completado una asignación de prueba de penetración? (Escoja tres opciones.)',options:['Eliminar los shells generados en los sistemas explotados.','Eliminar todas las cuentas de usuario que se crearon durante las pruebas.','Eliminar las herramientas instaladas o ejecutadas de los sistemas bajo prueba.','Obtener un documento escrito de la aceptación de los entregables del cliente.','Destruir los datos confidenciales del cliente según lo acordado en las actividades previas al compromiso.','Proporcionar un reconocimiento claro que demuestre que se realizó la evaluación y se informaron los hallazgos.'],correct:[3,4,5]},
+{n:79,type:'single',text:'¿Qué término caracteriza el ocultamiento de mensajes o cualquier otro contenido dentro de una imagen o un archivo de video?',options:['Esteganografía','Vivir de la tierra','Movimiento lateral','Bebedero'],correct:0},
+{n:80,type:'single',text:'¿Qué término describe cuándo los agentes de amenazas usan herramientas existentes legítimas, como Windows PowerShell y Python, para realizar actividades posteriores a la explotación?',options:['vivir de la tierra','pivoteo','movimiento lateral','backporting'],correct:0},
+{n:81,type:'single',text:'¿Cuál es una vulnerabilidad de seguridad común de la implementación de IoT?',options:['comunicación de texto sin formato y fuga de datos','fijación de certificados','correo no deseado','vulnerabilidades de códigos de acceso e integraciones biométricas'],correct:0},
+{n:82,type:'single',text:'¿Qué implementan los proveedores de la nube en lugar de codificar las credenciales para acceder a las bases de datos y los servicios compartidos?',options:['servicios de metadatos','kits de desarrollo en la nube','servicios de inicio de sesión único (SSO)','servicios de almacenamiento de objetos en la nube'],correct:0},
+{n:83,type:'multi',text:'¿Qué dos herramientas serían las más adecuadas para que un evaluador de penetración realice OSINT? (Elija dos opciones.)',options:['Shodan','Wireshark','Recon-ng','Maltego','Aircrac'],correct:[0,3]},
+{n:84,type:'single',text:'Una empresa contrata a un evaluador de penetración para realizar pruebas de cumplimiento. El evaluador está revisando los detalles de la asignación. ¿Qué situación requeriría que el evaluador informara inmediatamente del descubrimiento a las partes interesadas?',options:['cambio del alcance','informe de estado','diferentes herramientas utilizadas','indicadores de riesgo previo'],correct:3},
+{n:85,type:'multi',text:'¿Cuáles son tres ejemplos de controles físicos aplicados para mejorar la ciberseguridad de una organización? (Escoja tres opciones.)',options:['control biométrico','videovigilancia','restricción de hora','vestíbulo de control de acceso','autenticación de varios factores','control de Acceso Basado en Roles (RBAC)'],correct:[0,1,3]},
+{n:86,type:'single',text:'Un evaluador de penetración utiliza Nmap para determinar si un host remoto tiene un cortafuegos habilitado y qué puertos se filtran. ¿Qué opción se puede utilizar para hacer esto?',options:['-F','-sA','-A','-iL'],correct:1},
+{n:87,type:'single',text:'Un actor de amenazas desea crear un código QR que redirija a los usuarios a un sitio web malicioso y enviarlo al host de la víctima objetivo. ¿Qué herramienta se puede utilizar para lanzar este tipo de ataque?',options:['Hydra','SET','Maltego','BeEF'],correct:1},
+{n:88,type:'single',text:'Un actor de amenazas localiza un sitio web al que la víctima prevista accede con frecuencia e inyecta un código ActiveX diseñado para redirigir a la víctima cuando regresa a ese sitio. Cuando esto sucede, la víctima es redirigida a un sitio con un código de ataque que permite al actor de la amenaza establecerse para el espionaje. ¿Qué tipo de ataque es este?',options:['Ataque de caza de ballenas','Suplantación de identidad de llamadas telefónicas (Vishing)','Suplantación de identidad','Ataques de bebedero'],correct:3},
+{n:89,type:'single',text:'Un ciberdelincuente utiliza una cuenta de usuario válida y lanza un ataque para extraer hashes de credenciales de cuentas de servicio sin enviar paquetes IP adicionales a la víctima y sin tener credenciales de administrador de dominio. ¿Qué ataque posterior a la vulnerabilidad se está lanzando?',options:['En ruta','Suplantación de MAC','Kerberoasting','Envenenamiento de Caché AR'],correct:2},
+{n:90,type:'match',text:'Haga coincidir el tipo de documento de la prueba de penetración con la descripción.',left:[{id:'a',t:'ROE (Rules of Engagement)'},{id:'b',t:'SOW (Statement of Work)'},{id:'c',t:'NDA (Non-Disclosure Agreement)'},{id:'d',t:'SLA (Service Level Agreement)'},{id:'e',t:'GDPR (Reglamento General de Protección de Datos)'},{id:'f',t:'SWAGGER'}],right:[{id:'r1',t:'Especifica las condiciones bajo las cuales se realizará la prueba de penetración de seguridad.'},{id:'r2',t:'Especifica las actividades que se realizarán durante el compromiso de prueba de penetración.'},{id:'r3',t:'Define el material, conocimiento e información confidencial que no deben divulgarse y que ambas partes deben proteger.'},{id:'r4',t:'Establece las expectativas y restricciones sobre las medidas de rendimiento del servicio, como calidad, tiempo y costo.'},{id:'r5',t:'Aborda las reglas sobre el procesamiento de datos y la privacidad.'},{id:'r6',t:'Es un marco de documentación y desarrollo de API que sirve como base para la especificación OpenAPI (OAS).'}],rightOrder:['r3','r5','r1','r6','r2','r4'],correct:{a:'r1',b:'r2',c:'r3',d:'r4',e:'r5',f:'r6'}},
+{n:91,type:'match',text:'haga coincidir el caso de uso de las herramientas de prueba de penetración con la definición',left:[{id:'a',t:'Reconocimiento'},{id:'b',t:'Evasión'},{id:'c',t:'Enumeración'},{id:'d',t:'Ciencia forense'},{id:'e',t:'Persistencia'}],right:[{id:'r1',t:'Etapa de recopilación de información sobre un sistema objetivo.'},{id:'r2',t:'Eludir una defensa de seguridad para entregar una explotación o un ataque.'},{id:'r3',t:'Proceso de extracción de información, como nombres de usuarios, máquinas y recursos de red.'},{id:'r4',t:'Investigación detallada para detectar y documentar los detalles y consecuencias de incidentes de seguridad.'},{id:'r5',t:'Cuando un actor de amenazas mantiene discretamente el acceso a largo plazo a los sistemas, incluso después de interrupciones.'}],rightOrder:['r2','r5','r1','r3','r4'],correct:{a:'r1',b:'r2',c:'r3',d:'r4',e:'r5'}},
+{n:92,type:'single',text:'¿Qué opción es una agencia gubernamental que brinda orientación sobre cómo las organizaciones deben administrar las claves criptográficas de acuerdo con las políticas federales de administración de claves?',options:['NIST','CVE','CWE','US-CERT'],correct:0},
+{n:93,type:'single',text:'¿Qué afirmación describe el concepto de clase en el desarrollo de software de aplicación?',options:['Una clase es una recopilación de recursos que los programas pueden reutilizar.','Una clase es una sección de código que se crea para realizar una tarea específica.','Una clase es una plantilla de código que se puede usar para crear diferentes objetos.','Una clase es un bloque de código que se usa para ejecutar tareas similares una y otra vez.'],correct:2},
+{n:94,type:'match',text:'Haga coincidir la construcción lógica del lenguaje de programación con la descripción.',left:[{id:'a',t:'Bucles'},{id:'b',t:'Condicionales'},{id:'c',t:'Operadores de cadena de texto'},{id:'d',t:'Operadores aritméticos'},{id:'e',t:'Operadores booleanos'}],right:[{id:'r1',t:'Ejecutar repetidamente una sección de código.'},{id:'r2',t:'Manejar decisiones.'},{id:'r3',t:'Manipular los valores de las variables de varias maneras útiles.'},{id:'r4',t:'Realizar operaciones matemáticas en operandos.'},{id:'r5',t:'Se utilizan como conjunciones para combinar o excluir palabras clave en una búsqueda.'}],rightOrder:['r3','r5','r1','r4','r2'],correct:{a:'r1',b:'r2',c:'r3',d:'r4',e:'r5'}},
+{n:95,type:'multi',text:'¿Cuáles son tres ejemplos de los elementos que un evaluador de penetración debe limpiar de los sistemas como parte del proceso de limpieza posterior a la interacción? (Escoja tres opciones.)',options:['herramientas','shells','parches al sistema','contraseñas dadas','diagramas de red','credenciales creadas por el evaluador'],correct:[0,1,5],altCorrect:[[1,3,5]]},
+{n:96,type:'single',text:'Un administrador de una empresa mediana revisa los registros de seguridad y nota varios intentos de la red inalámbrica abierta (red de invitados) para acceder al sistema de cámara IP. La red de invitados debe permanecer abierta para que los visitantes puedan acceder a Internet. ¿Cuál es la mejor manera de mitigar este tipo de ataques?',options:['Coloque el sistema de cámara IP en la DMZ.','Configure el NAC en todo el perímetro de la red.','Configure la asignación de direcciones MAC estáticas para la red de invitados.','Configure y coloque el sistema de cámaras IP en una VLAN separada.'],correct:3},
+{n:97,type:'match',text:'Haga Coincidir la vulnerabilidad de la maquina virtual con la descripción',left:[{id:'a',t:'Vulnerabilidad de escape de VM'},{id:'b',t:'Vulnerabilidad del hipervisor'},{id:'c',t:'Vulnerabilidad del repositorio de VM'}],right:[{id:'r1',t:'Permite que un actor de amenazas salga de una máquina virtual y obtenga acceso a otras máquinas virtuales o al hipervisor.'},{id:'r2',t:'Puede implicar la instalación de un hipervisor falso sobre uno existente.'},{id:'r3',t:'Permite cargar una máquina virtual maliciosa con puertas traseras en VMware Marketplace o AWS Marketplace.'}],rightOrder:['r2','r1','r3'],correct:{a:'r1',b:'r2',c:'r3'}},
+{n:98,type:'single',text:'¿Qué tipo de actividad maliciosa se puede utilizar para comprometer los sistemas mediante una técnica posterior a la explotación de transferencia de hash?',options:['movimiento lateral','esteganografía','shells enlazados e invertidos','ataques por fuerza bruta'],correct:0},
+{n:99,type:'single',text:'¿Qué opción utilizan comúnmente las herramientas de piratería de aplicaciones web para enumerar archivos y directorios?',options:['listas de palabras','escuchas clandestinas','análisis de paquetes','hombre en el medio'],correct:0},
+{n:100,type:'single',text:'Un atacante ingresa la siguiente URL para aprovechar las vulnerabilidades en una aplicación web: http://192.168.78.66/vulnerabilities/fi?page=../../../../etc/passwd. Además de la vulnerabilidad de recorrido de directorio, ¿qué otro tipo de vulnerabilidad intentó aprovechar el atacante?',options:['secuestro de clics','inclusión de archivos locales','manipulación de cookies','inclusión de archivos remotos'],correct:1},
+{n:101,type:'multi',text:'¿Cuáles dos afirmaciones de Bluetooth de baja energía (BLE) son verdaderas? (Elija dos opciones.)',options:['Los agentes de amenazas pueden escuchar anuncios de BLE y aprovechar las configuraciones incorrectas.','Los anuncios de BLE pueden interceptarse mediante antenas y equipos especializados.','El emparejamiento de BLE se realiza mediante aplicaciones móviles.','Todos los dispositivos habilitados para BLE implementan funciones criptográficas.','BLE implica un proceso de cinco fases para establecer una conexión.'],correct:[0,1]},
+{n:102,type:'single',text:'La administración de bases de datos está implementando un sistema de aplicaciones web de producción para reducir el impacto de los ataques de inyección de SQL. ¿Cuál es una consideración de configuración?',options:['Asegúrese de que la aplicación web esté habilitada por HTTPS.','Detenga los mensajes de error enviados por el sistema de la base de datos.','Controlar los mensajes de error enviados por el sistema de la base de datos.','Habilite las comunicaciones seguras entre la aplicación web y el sistema de base de datos.'],correct:1},
+{n:103,type:'single',text:'¿Qué tipo de ataque de ingeniería social se puede prevenir mediante el desarrollo de políticas como la actualización periódica de las aplicaciones antimalware y el uso de navegadores virtuales seguros con poca conectividad con el resto del sistema y la red?',options:['ataques de bebedero','suplantación de identidad de llamadas telefónicas (Vishing)','suplantación de identidad del servicio de mensajes cortos (smishing)','intrusión por seguimiento (tailgating)'],correct:0},
+{n:104,type:'single',text:'Un evaluador de penetración implementa un AP dudoso en la infraestructura inalámbrica de destino. ¿Cuál es el primer paso que se debe tomar para forzar a los clientes inalámbricos a conectarse al AP dudoso?',options:['configurar la clave PSK para que coincida con los clientes','enviar balizas DNS falsas','suplantar la dirección MAC del punto de acceso no autorizado','enviar tramas de desautenticación a los clientes'],correct:3},
+{n:105,type:'single',text:'Un administrador verifica el registro de una PC con Windows 10 y observa que la clave HKLM\\Software\\Policies\\Microsoft\\Windows\\NT\\DNSClient está configurada en DWORD cero (0). ¿Qué tipo de ataque se mitiga al establecer este valor?',options:['Envenenamiento por LLMNR','Ataque SMB','DDOS','Envenenamiento del DNS'],correct:0},
+{n:106,type:'match',text:'Haga Coincidir los términos de PCI con la descripción.',left:[{id:'a',t:'Investigador forense de PCI (PFI)'},{id:'b',t:'Adquiriente'},{id:'c',t:'Asesor de seguridad calificado (QSA)'},{id:'d',t:'Comerciante'},{id:'e',t:'Proveedor de escaneo aprobado (ASV)'},{id:'f',t:'Proveedores de servicios'}],right:[{id:'r1',t:'Persona capacitada y certificada para investigar y contener incidentes e infracciones de ciberseguridad que involucren datos del titular de la tarjeta.'},{id:'r2',t:'Entidad que inicia y mantiene relaciones con comerciantes para la aceptación de tarjetas de pago.'},{id:'r3',t:'Persona capacitada y certificada para realizar evaluaciones de cumplimiento de PCI DSS.'},{id:'r4',t:'Entidad que acepta tarjetas de pago con los logotipos de miembros de PCI SSC como pago por bienes y servicios.'},{id:'r5',t:'Organización aprobada por PCI SSC para realizar servicios externos de análisis de vulnerabilidades.'},{id:'r6',t:'Entidad comercial que no es una marca de pago y participa directamente en el procesamiento, almacenamiento o transmisión de datos del titular de la tarjeta.'}],rightOrder:['r4','r2','r6','r1','r5','r3'],correct:{a:'r1',b:'r2',c:'r3',d:'r4',e:'r5',f:'r6'}},
+{n:107,type:'single',text:'¿Qué metodología de pruebas de penetración proporciona vectores de ataque y procedimientos de mitigación para secuencias de comandos entre sitios (XSS), ataques de entidades externas XML (XXE), falsificación de solicitudes entre sitios (CSRF) y ataques de inyección SQL?',options:['OWASP','MITRE','OSSTMM','PTES'],correct:0},
+{n:108,type:'single',text:'Una empresa contrata regularmente a una empresa de ciberseguridad para realizar pruebas de penetración. ¿Qué documento es un contrato que define términos previamente acordados que no necesitan renegociarse cada vez que se contrata a la empresa para prestar servicios?',options:['acuerdo de no divulgación','acuerdo marco de servicios','acuerdo de nivel de servicio','declaración de trabajo'],correct:1},
+{n:109,type:'match',text:'Haga Coincidir los conceptos de actores de amenazas con la descripción.',left:[{id:'a',t:'Crimen organizado'},{id:'b',t:'Hacktivistas'},{id:'c',t:'Atacantes patrocinados por el Estado'},{id:'d',t:'Amenazas internas'}],right:[{id:'r1',t:'Por lo general, constan de grupos muy bien financiados y motivados que suelen utilizar cualquiera de las últimas técnicas de ataque para monetizarlos.'},{id:'r2',t:'Por lo general, consisten en grupos que buscan expresar algo o promover sus creencias, y utilizan el delito cibernético como método de ataque.'},{id:'r3',t:'Por lo general, consisten en grupos bien organizados que lanzan ataques cibernéticos y guerras cibernéticas para robar información de los oponentes y causar interrupciones.'},{id:'r4',t:'Comúnmente consisten en personas que atacan a empleados normales divulgando información confidencial o haciendo clic por error en enlaces que permiten a los atacantes acceder a las computadoras.'}],rightOrder:['r2','r4','r1','r3'],correct:{a:'r1',b:'r2',c:'r3',d:'r4'}},
+{n:110,type:'match',text:'Adapte la consideración de seguridad de IoT a la descripción.',left:[{id:'a',t:'Entorno frágil'},{id:'b',t:'Preocupaciones por la disponibilidad'},{id:'c',t:'Corrupción de los datos'},{id:'d',t:'Exfiltración de datos'}],right:[{id:'r1',t:'Muchos dispositivos de IoT (incluidos sensores y gateways) tienen recursos informáticos limitados.'},{id:'r2',t:'Los ataques de DoS contra los sistemas de IoT son una preocupación importante.'},{id:'r3',t:'Los protocolos de IoT a menudo son susceptibles a vulnerabilidades de validación de entrada.'},{id:'r4',t:'Los dispositivos de IoT podrían manipularse para descargar datos confidenciales.'}],rightOrder:['r3','r1','r4','r2'],correct:{a:'r1',b:'r2',c:'r3',d:'r4'}},
+{n:111,type:'multi',text:'¿Qué dos herramientas son los marcos posteriores a la explotación basados en PowerShell? (Elija dos opciones.)',options:['Empire','PowerSploit','BloodHound','Netcat','Sysinternals'],correct:[0,1]},
+{n:112,type:'single',text:'¿Qué herramienta es un escáner de vulnerabilidades web de código abierto?',options:['Nikto','Shodan','Maltego','Enum4linux'],correct:0},
+{n:113,type:'match',text:'Haga coincidir las estructuras de datos del lenguaje de programación con la descripción.',left:[{id:'a',t:'Arreglos o matrices'},{id:'b',t:'Valores separados por coma'},{id:'c',t:'Árboles'},{id:'d',t:'Diccionarios'}],right:[{id:'r1',t:'variables especiales que contienen más de un valor a la vez'},{id:'r2',t:'archivos de texto sin formato que contienen datos delimitados por caracteres como comas y punto y coma'},{id:'r3',t:'una estructura de datos no lineales representada mediante nodos en un modelo jerárquico'},{id:'r4',t:'recopilaciones de datos que se ordenan mediante un par clave / valor'}],rightOrder:['r2','r4','r1','r3'],correct:{a:'r1',b:'r2',c:'r3',d:'r4'}},
+{n:114,type:'match',text:'Haga coincidir el caso de uso de las herramientas de prueba de penetración con la definición.',left:[{id:'a',t:'Reconocimiento'},{id:'b',t:'Evasión'},{id:'c',t:'Enumeración'},{id:'d',t:'Ciencia forense'},{id:'e',t:'Persistencia'}],right:[{id:'r1',t:'la etapa de recopilación de información, donde se recopilan datos sobre un sistema de destino.'},{id:'r2',t:'eludir una defensa de seguridad para entregar una explotación o un ataque.'},{id:'r3',t:'el proceso de extracción de información, como nombres de usuarios, nombres de máquinas y recursos de red.'},{id:'r4',t:'una investigación detallada para detectar y documentar los detalles y las consecuencias de los incidentes de seguridad.'},{id:'r5',t:'cuando un actor de amenazas mantiene discretamente el acceso a largo plazo a los sistemas a pesar de las interrupciones.'}],rightOrder:['r3','r5','r1','r4','r2'],correct:{a:'r1',b:'r2',c:'r3',d:'r4',e:'r5'}},
+{n:115,type:'single',text:'Un atacante remoto no autenticado está utilizando la explotación EternalBlue para comprometer un sistema afectado y ejecutar código arbitrario. ¿Qué tipo de explotación está realizando este atacante?',options:['explotación SMB','explotación de SNMP','explotación de SMTP','explotación de FTP'],correct:0},
+{n:116,type:'single',text:'Un actor de amenazas desea iniciar sesión en un sistema de servidor, pero no conoce la contraseña para acceder. El actor de la amenaza luego usa el hash de contraseña recopilado de un sistema comprometido y usa el mismo hash para iniciar sesión en el sistema del servidor. ¿Qué herramienta ha utilizado el actor de la amenaza para recuperar el hash de la contraseña del sistema comprometido?',options:['Mimikatz','BloodHound','Suite Scout','Coagula'],correct:0},
+{n:117,type:'single',text:'Una organización se preocupa por los ataques de fijación de sesiones donde los actores de amenazas interceptan y manipulan los ID de sesión en el tráfico web. ¿Qué acción puede mitigar este ataque?',options:['cifrar toda la sesión web','cifrar solo las credenciales de usuario intercambiadas','incluir el ID de la sesión en la URL','realizar un seguimiento de los usuarios después de la autenticación mediante el uso de cookies persistentes'],correct:0},
+{n:118,type:'single',text:'¿Qué documento especifica las medidas de rendimiento mínimas y / o máximas (como calidad, línea de tiempo / plazo y costo) del servicio de pruebas de penetración?',options:['SOW','NDA','SLA','SWAGGER'],correct:2},
+{n:119,type:'single',text:'Un evaluador de penetración desea reducir el escaneo de puertos Nmap a una décima parte de los puertos más comunes en cada protocolo, generalmente escaneados de manera predeterminada. ¿Qué modificador del comando Nmap se puede utilizar para lograr el objetivo?',options:['-F','-S','-p','-sT'],correct:0},
+{n:120,type:'multi',text:'¿Qué dos herramientas de reconocimiento pasivas podrían utilizarse para realizar una prueba de penetración con una interrupción mínima de las operaciones de una organización? (Elija dos opciones.)',options:['Nmap','Nessus','Shodan','Wireshark','Scapy'],correct:[2,3]},
+{n:121,type:'single',text:'Una empresa contrata a un evaluador de penetración para realizar una evaluación de vulnerabilidades de las aplicaciones web. El evaluador ha completado las pruebas requeridas y limpiado los sistemas de destino. ¿Qué siguiente paso se debe realizar antes de cerrar la asignación?',options:['Desactive todas las herramientas de prueba.','Elimina los shells generados en los sistemas explotados.','Eliminar todas las cuentas de usuario que se crearon durante las pruebas.','Pedir al personal de la empresa que valide que los esfuerzos de limpieza sean suficientes.'],correct:3},
+{n:122,type:'match',text:'Haga Coincidir las herramientas SSL con la descripción.',left:[{id:'a',t:'ssldump'},{id:'b',t:'sslsplit'},{id:'c',t:'sslscan'},{id:'d',t:'sslh'},{id:'e',t:'sslyze'}],right:[{id:'r1',t:'una herramienta de explotación utilizada para analizar y descodificar el tráfico SSL.'},{id:'r2',t:'una herramienta de explotación utilizada para habilitar ataques MitM en conexiones de red cifradas con SSL.'},{id:'r3',t:'una herramienta de reconocimiento utilizada para consultar servicios SSL a fin de determinar qué cifrados se admiten.'},{id:'r4',t:'una utilidad utilizada para ejecutar varios servicios en el puerto 443.'},{id:'r5',t:'una herramienta de reconocimiento utilizada para analizar la configuración de SSL de un servidor al conectarse.'}],rightOrder:['r4','r1','r5','r2','r3'],correct:{a:'r1',b:'r2',c:'r3',d:'r4',e:'r5'}},
+{n:123,type:'single',text:'¿Qué sintaxis de comando nmap puede utilizar un evaluador de penetración para enumerar a los usuarios configurados en un host de Windows con una dirección IP de 192.168.1.1?',options:['nmap --script smb-enum-users.nse 192.168.1.1','nmap script banner.nse 192.168.1.1','nmap -n -Pn -p 80 --open -sV -vvv --script banner,http-title -iR 1000','nmap --script smb-enum-shares.nse -p 445 192.168.1.1'],correct:0},
+{n:124,type:'single',text:'¿Qué tipo de ataque se puede prevenir manteniendo el software actualizado, ejecutando verificaciones antimalware periódicas y cambiando las contraseñas predeterminadas en los dispositivos de infraestructura de red, como los enrutadores domésticos?',options:['Suplantación de identidad de llamadas telefónicas (Vishing)','Suplantación de DNS','Acceso no autorizado por acompañamiento (Piggybacking)','Suplantación de identidad del servicio de mensajes cortos (smishing)'],correct:1},
+{n:125,type:'multi',text:'¿Qué tres características describen la estructura de datos JSON? (Escoja tres opciones.)',options:['Es texto sin plano escrito en notación de objetos de JavaScript.','Es un bloque de código organizado y reutilizable que se usa para realizar una única acción relacionada.','Esencialmente es un conjunto de comandos que se pueden llamar varias veces.','Es la estructura de datos más común en las API RESTful.','Es un formato ligero y fácil de entender para almacenar y transportar datos.','Es una recopilación de valores de datos que se ordenan mediante un par clave/valor.'],correct:[0,3,4],altCorrect:[[0,3,5]]},
+{n:126,type:'single',text:'¿Cuál es el principal objetivo de una prueba de penetración de ingeniería social?',options:['identificar a las personas que no pasan la prueba','probar los protocolos de red vigentes','identificar vulnerabilidades en los controles de acceso físico','el programa de concientización sobre la seguridad con el fin de mejorarlo'],correct:3},
+{n:127,type:'multi',text:'Un atacante aprovecha una vulnerabilidad común en LLMNR falsificando una fuente autorizada para la resolución de nombres en el sistema de la víctima. El atacante hace esto respondiendo al tráfico LLMNR por el puerto UDP 5355 y al tráfico NBT-NS por el puerto UDP 137. El atacante básicamente envenena el servicio LLMNR para manipular el sistema de la víctima. ¿Qué dos herramientas podrían utilizarse para realizar este tipo de ataque? (Elija dos opciones.)',options:['Metasploit','Responder','Burp Suite','Kismet','Pacu'],correct:[0,1]},
+{n:128,type:'multi',text:'¿Cuáles son tres ejemplos de controles técnicos en el ámbito de la ciberseguridad? (Escoja tres opciones.)',options:['administración de parches','restricción de hora','corrección a nivel de proceso','microsegmentación de red','requisitos mínimos de contraseña.','ciclo de vida de desarrollo de software'],correct:[0,3,4]},
+{n:129,type:'single',text:'Una empresa contrata a un evaluador de penetración para realizar una evaluación de vulnerabilidades de las aplicaciones web. El alcance de las pruebas requeridas incluye varias inyecciones de SQL, secuencias de comandos entre sitios y falsificación de solicitudes entre sitios. ¿Cuál es la mejor práctica a seguir al realizar estas pruebas?',options:['Utilice solo herramientas de reconocimiento pasivas.','Establezca un entorno de preparación para las pruebas.','Cree una VM para instalar herramientas de prueba e iniciar pruebas desde la VM.','Asegúrese de que la conexión entre el sistema de prueba y la aplicación web sea segura.'],correct:1},
+{n:130,type:'match',text:'Haga coincidir los comandos de muestra con la descripción de la intención.',left:[{id:'a',t:'theharvester -d h4cker.org -b all'},{id:'b',t:'whois h4cker.org'},{id:'c',t:'exif omar_pic.jpg'},{id:'d',t:'dig store.h4cker.org'}],right:[{id:'r1',t:'Para enumerar la información de DNS sobre un nombre de host o una dirección IP determinados.'},{id:'r2',t:'Para determinar quién posee un dominio.'},{id:'r3',t:'Para localizar información importante sobre fotografías digitales.'},{id:'r4',t:'Para realizar búsquedas de DNS en nombres consultados.'}],rightOrder:['r2','r4','r1','r3'],correct:{a:'r1',b:'r2',c:'r3',d:'r4'}},
+{n:131,type:'single',text:'¿En qué tipo de ataque intentaría un actor de amenazas eludir diferentes mitigaciones anti-DDoS revelando la red de origen o la dirección IP de una red de entrega de contenido?',options:['directo al origen (D2O)','servicios de metadatos','canal lateral','secuestro de cuenta'],correct:0},
+{n:132,type:'single',text:'Un evaluador de penetración desea recopilar información de usuarios en un host objetivo de Windows. ¿Cuál de los siguientes comandos de enumeración corresponde a una consulta de red con Nmap?',options:['nmap --script smb-enum-users.nse 192.168.1.1','nmap -sn 192.168.1.1/24','nmap -sP 192.168.1.1/24','nmap -sV 192.168.1.1/24','nmap -p 1-65535 localhost'],correct:0},
+{n:133,type:'single',text:'Un evaluador de penetración ejecuta el comando nmap -sS 192.168.0.2 -T1. ¿Cuál es el efecto de este comando?',options:['Lanza ataques contra el host 192.168.0.2 mientras intenta activar la menor cantidad de alarmas y contramedidas posibles.','Intenta enumerar todos los servicios que se ejecutan en el host 192.168.0.2.','Intenta verificar el sistema operativo que se ejecuta en el host 192.168.0.1 con un período de tiempo de espera de 1 minuto.','Intenta enumerar el sistema operativo y los servicios en el host 192.168.0.2 con un período de tiempo de espera de 1 minuto.'],correct:0},
+{n:134,type:'single',text:'Un evaluador de penetración contratado por una organización aprovecha una falla incrustada en el cortafuegos de la organización. Al finalizar la prueba, el evaluador de penetración publica la vulnerabilidad identificada junto con las IP públicas y privadas de la organización en un foro público en línea. ¿Qué documento ha violado el evaluador de penetración y podría dar lugar a que la organización lo considere responsable de un recurso legal?',options:['NDA','SLA','MSA','SOW'],correct:0},
+{n:135,type:'single',text:'Un actor de amenazas desea redirigir a los usuarios a un sitio web malicioso para robar cookies y otra información confidencial aprovechando las vulnerabilidades de las aplicaciones web, como las secuencias de comandos entre sitios. Después de comprometer el sistema objetivo, el actor de la amenaza realiza numerosos ataques, incluidos ataques de ingeniería social. ¿Qué herramienta utilizaría el actor de la amenaza para realizar estos tipos de ataques?',options:['BeEF','Patator','Suite Scout','Shodan'],correct:0},
+{n:136,type:'single',text:'Un ciberdelincuente asignó todas las ubicaciones en una aplicación donde la entrada del usuario se utiliza para hacer referencia a los objetos directamente. El ciberdelincuente descubrió que la siguiente aplicación usa el valor del parámetro customerID como índice en una tabla de una base de datos que contiene contactos de clientes: https://store.h4cker.org/buy?customerID=1188. El ciberdelincuente cambia el valor 1188 a otro valor y recupera otro registro de cliente. ¿Qué tipo de vulnerabilidad está aprovechando el atacante en esta situación?',options:['contaminación de parámetros','kerberos','referencia de objeto directa insegura','credenciales predeterminadas'],correct:2},
+{n:137,type:'single',text:'De: Paul Adams Para: Steven Smith Asunto: Por favor revise la hoja de cálculo lo antes posible. ¡Las clases comenzarán pronto! Cuerpo del mensaje: Estimado Steven, Por favor revise la hoja de cálculo adjunta. Saludos, Paul Archivo adjunto: timetable.xls Suma de comprobación MD5 del archivo adjunto: 0X61D6EA55AC14444291AA1F91F3B1BE. Observe la ilustración. Un actor de amenazas descubrió que Paul y Steven están compartiendo materiales para un curso universitario que ambos dictan. El actor de la amenaza se hizo pasar por Paul y le envió a Steven el correo electrónico que se muestra en la imagen. Cuando Steven abrió la hoja de cálculo, se instaló malware en el sistema de Steve. ¿Qué tipo de ataque perpetró este actor de amenazas?',options:['Pharming','Suplantación de identidad de llamadas telefónicas (Vishing)','Suplantación de identidad dirigida','Caza de ballena'],correct:2},
+{n:138,type:'single',text:'Se solicita a un evaluador de penetración que escanee tanto los puertos seguros como los no seguros en un servidor web de destino. ¿Qué comando nmap se puede utilizar para realizar esta tarea?',options:['nmap -http{s} [dirección]','nmap -p 80.81 [dirección]','nmap -p http* [dirección]','nmap -s 80.81 [dirección]'],correct:2},
+{n:139,type:'single',text:'El departamento de TI de una empresa está desarrollando una política operativa estándar (SOP) para la administración del inventario de activos de TI que cubre el proceso y el mantenimiento del inventario de activos. ¿Qué tipo de control de ciberseguridad se está aplicando?',options:['físico','operativo','técnico','administrativo'],correct:3},
+{n:140,type:'single',text:'¿Qué aplicación podría utilizar un atacante para recopilar información sobre empresas, individuos, pandillas, instituciones educativas, grupos de movimientos políticos y grupos religiosos?',options:['The Harvester','Shodan','Maltego','Censys'],correct:2},
+{n:141,type:'single',text:'Después de un ataque, se le ha dicho a un analista de ciberseguridad que realice algunas comprobaciones de software mediante fuzzing. ¿Qué es fuzzing?',options:['Es un proceso de análisis estático diseñado para encontrar errores en aplicaciones creadas en el lenguaje de programación Java.','Es una técnica que implica enviar datos aleatorios a la unidad que se está probando para encontrar problemas de validación de entrada, fallas del programa, desbordamientos del búfer y otras fallas.','Es una distribución de Linux que presenta herramientas de análisis avanzadas destinadas al monitoreo de la seguridad de la red.','Es una técnica que permite a un atacante escribir explotaciones, analizar malware y aplicar ingeniería inversa a archivos binarios.'],correct:1},
+{n:142,type:'match',text:'Coincida la herramienta de piratería inalámbrica con la descripción.',left:[{id:'a',t:'Cracker de Wi-Fi Fern'},{id:'b',t:'Reaver'},{id:'c',t:'Mdk4'},{id:'d',t:'Wifite2'},{id:'e',t:'Spooftooph'}],right:[{id:'r1',t:'esta herramienta se utiliza para realizar diferentes ataques contra redes inalámbricas, incluido el descifrado de claves WEP, WPA y WPS.'},{id:'r2',t:'esta herramienta se utiliza para realizar ataques de fuerza bruta contra implementaciones de configuración protegida de Wi-Fi (WPS).'},{id:'r3',t:'esta herramienta se utiliza para realizar fuzzing, evasiones de IDS y otros ataques inalámbricos.'},{id:'r4',t:'este es un programa de Python utilizado para probar redes inalámbricas.'},{id:'r5',t:'esta herramienta se utiliza para falsificar y clonar dispositivos Bluetooth.'}],rightOrder:['r2','r5','r1','r4','r3'],correct:{a:'r1',b:'r2',c:'r3',d:'r4',e:'r5'}}
+];
+
+/* ================== ESTADO ================== */
+const byId = {};
+QUESTIONS.forEach(q => byId[q.n] = q);
+
+let currentSet = QUESTIONS.map(q => q.n);
+let activeIds = currentSet.slice();
+let answers = {};
+let selLeft = {};
+let graded = new Set();
+let randomMode = false;
+let instantMode = false;
+let filterMode = 'all';
+
+const examEl    = document.getElementById('exam');
+const summaryEl = document.getElementById('summary');
+const actionsEl = document.getElementById('actions');
+const toggleEl  = document.getElementById('randomToggle');
+const instantEl = document.getElementById('instantToggle');
+const filterEl  = document.getElementById('filterSelect');
+const badgeEl   = document.getElementById('modeBadge');
+const progressEl = document.getElementById('progressBadge');
+
+/* ================== UTILIDADES ================== */
+function shuffle(a){
+  const arr = a.slice();
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function getFilteredIds(){
+  if(filterMode === 'match')  return QUESTIONS.filter(q => q.type === 'match').map(q => q.n);
+  if(filterMode === 'single') return QUESTIONS.filter(q => q.type === 'single').map(q => q.n);
+  if(filterMode === 'multi')  return QUESTIONS.filter(q => q.type === 'multi').map(q => q.n);
+  return QUESTIONS.map(q => q.n);
+}
+
+function updateBadge(){
+  const partes = [];
+  partes.push(randomMode ? 'Orden aleatorio' : 'Orden original');
+  if(instantMode) partes.push('Comprobación al instante');
+  if(filterMode !== 'all') partes.push(filterEl.options[filterEl.selectedIndex].text);
+  badgeEl.textContent = 'Modo: ' + partes.join(' · ');
+}
+
+function updateProgress(){
+  if(!instantMode){ progressEl.style.display = 'none'; return; }
+  progressEl.style.display = '';
+  progressEl.textContent = `${graded.size}/${activeIds.length} comprobadas`;
+}
+
+function hasAnswers(){
+  return Object.keys(answers).length > 0 || graded.size > 0 || examEl.classList.contains('locked');
+}
+
+/* ================== RENDER ================== */
+function renderQuestion(q){
+  let inner = '';
+  if(q.type === 'single' || q.type === 'multi'){
+    const tipo = q.type === 'single' ? 'radio' : 'checkbox';
+    inner = '<div class="opts">' + q.options.map((o,i) =>
+      `<label class="opt"><input type="${tipo}" name="q${q.n}" value="${i}"><span>${o}</span></label>`
+    ).join('') + '</div>';
+  } else {
+    inner = renderMatch(q);
+  }
+  let barra = '';
+  if(instantMode){
+    if(q.type === 'single'){
+      barra = `<div class="hint">Se corregirá automáticamente al seleccionar una opción.</div>`;
+    } else {
+      barra = `<div class="instant-bar"><button class="check-btn" data-n="${q.n}" disabled>Comprobar</button></div>`;
+    }
+  }
+  return `<section class="q" data-n="${q.n}">
+    <div class="qtext"><span class="num">${q.n}.</span> ${q.text}</div>
+    ${inner}
+    ${barra}
+  </section>`;
+}
+
+function renderMatch(q){
+  const orden = q.rightOrder || q.right.map(r => r.id);
+  const L = q.left.map(l =>
+    `<div class="mitem" data-side="l" data-id="${l.id}" data-q="${q.n}">${l.t}</div>`).join('');
+  const R = orden.map(rid => {
+    const r = q.right.find(x => x.id === rid);
+    return `<div class="mitem" data-side="r" data-id="${r.id}" data-q="${q.n}">${r.t}</div>`;
+  }).join('');
+  return `<div class="match" data-q="${q.n}">
+      <svg class="lines"></svg>
+      <div class="mcol left">${L}</div>
+      <div class="mcol right">${R}</div>
+    </div>
+    <div class="hint">Haz clic en un término de la izquierda y luego en su descripción de la derecha para unirlos con una línea.</div>`;
+}
+
+function startExam(ids){
+  currentSet = ids.slice();
+  activeIds = randomMode ? shuffle(currentSet) : currentSet.slice();
+  answers = {};
+  selLeft = {};
+  graded = new Set();
+  summaryEl.style.display = 'none';
+  summaryEl.innerHTML = '';
+  examEl.classList.remove('locked');
+  examEl.innerHTML = activeIds.map(id => renderQuestion(byId[id])).join('');
+  actionsEl.innerHTML = '<button id="btnGrade">Calificar examen</button>';
+  document.getElementById('btnGrade').addEventListener('click', grade);
+  activeIds.forEach(id => {
+    if(byId[id].type === 'match') requestAnimationFrame(() => drawLines(id));
+  });
+  updateBadge();
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ================== LÍNEAS (MATCHING) ================== */
+function drawLines(qn){
+  const wrap = examEl.querySelector(`.match[data-q="${qn}"]`);
+  if(!wrap) return;
+  const svg = wrap.querySelector('svg');
+  const base = wrap.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
+  const conns = answers[qn] || {};
+  let html = '';
+  for(const lid in conns){
+    const rid = conns[lid];
+    const le = wrap.querySelector(`.mitem[data-side="l"][data-id="${lid}"]`);
+    const re = wrap.querySelector(`.mitem[data-side="r"][data-id="${rid}"]`);
+    if(!le || !re) continue;
+    const lr = le.getBoundingClientRect();
+    const rr = re.getBoundingClientRect();
+    const x1 = lr.right - base.left, y1 = lr.top + lr.height/2 - base.top;
+    const x2 = rr.left  - base.left, y2 = rr.top + rr.height/2 - base.top;
+    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0aa5a5" stroke-width="2.2" stroke-linecap="round"/>`;
+    html += `<circle cx="${x1}" cy="${y1}" r="3.2" fill="#0aa5a5"/><circle cx="${x2}" cy="${y2}" r="3.2" fill="#0aa5a5"/>`;
+  }
+  svg.innerHTML = html;
+  wrap.querySelectorAll('.mitem').forEach(el => el.classList.remove('linked'));
+  for(const lid in conns){
+    const le = wrap.querySelector(`.mitem[data-side="l"][data-id="${lid}"]`);
+    const re = wrap.querySelector(`.mitem[data-side="r"][data-id="${conns[lid]}"]`);
+    if(le) le.classList.add('linked');
+    if(re) re.classList.add('linked');
+  }
+  wrap.querySelectorAll('.mitem').forEach(el => el.classList.remove('sel'));
+  if(selLeft[qn]){
+    const el = wrap.querySelector(`.mitem[data-side="l"][data-id="${selLeft[qn]}"]`);
+    if(el) el.classList.add('sel');
+  }
+  updateCheckButton(qn);
+}
+
+function updateCheckButton(n){
+  const card = examEl.querySelector(`.q[data-n="${n}"]`);
+  if(!card) return;
+  const btn = card.querySelector('.check-btn');
+  if(!btn) return;
+  const q = byId[n];
+  let has = false;
+  if(q.type === 'multi')  has = Array.isArray(answers[n]) && answers[n].length > 0;
+  if(q.type === 'match')  has = answers[n] && Object.keys(answers[n]).length > 0;
+  btn.disabled = !has;
+}
+
+window.addEventListener('resize', () => {
+  activeIds.forEach(id => { if(byId[id].type === 'match') drawLines(id); });
+});
+
+/* ================== COMPROBACIÓN ================== */
+function applyFeedback(n, ok){
+  if(graded.has(n)) return;
+  graded.add(n);
+  const card = examEl.querySelector(`.q[data-n="${n}"]`);
+  if(!card) return;
+  card.classList.add(ok ? 'ok' : 'bad');
+  card.querySelectorAll('input').forEach(i => i.disabled = true);
+  const bar = card.querySelector('.instant-bar');
+  if(bar) bar.remove();
+  card.querySelectorAll('.mitem').forEach(m => m.classList.add('blocked'));
+  const q = byId[n];
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (ok ? 'okfb' : 'badfb');
+  fb.innerHTML = ok
+    ? '✔ <b>Correcto</b>'
+    : '✘ <b>Incorrecto</b><br><b>Tu respuesta:</b> ' + userAnswerText(q, answers[n]) +
+      '<br><b>Respuesta correcta:</b> ' + answerText(q);
+  card.appendChild(fb);
+  updateProgress();
+}
+
+function checkQuestion(n){
+  if(graded.has(n)) return;
+  const q = byId[n];
+  applyFeedback(n, isCorrect(q, answers[n]));
+}
+
+/* ================== EVENTOS ================== */
+toggleEl.addEventListener('change', (e) => {
+  if(hasAnswers() && !confirm('Cambiar el orden reiniciará el examen actual. ¿Continuar?')){
+    e.target.checked = randomMode; return;
+  }
+  randomMode = e.target.checked;
+  startExam(currentSet);
+});
+
+instantEl.addEventListener('change', (e) => {
+  if(hasAnswers() && !confirm('Cambiar el modo de comprobación reiniciará el examen actual. ¿Continuar?')){
+    e.target.checked = instantMode; return;
+  }
+  instantMode = e.target.checked;
+  startExam(currentSet);
+});
+
+filterEl.addEventListener('change', (e) => {
+  if(hasAnswers() && !confirm('Cambiar el filtro reiniciará el examen actual. ¿Continuar?')){
+    e.target.value = filterMode; return;
+  }
+  filterMode = e.target.value;
+  startExam(getFilteredIds());
+});
+
+examEl.addEventListener('change', e => {
+  const inp = e.target;
+  if(inp.type === 'radio'){
+    const n = Number(inp.name.slice(1));
+    answers[n] = Number(inp.value);
+    if(instantMode && !graded.has(n)) checkQuestion(n);
+  } else if(inp.type === 'checkbox'){
+    const n = Number(inp.name.slice(1));
+    answers[n] = [...examEl.querySelectorAll(`input[name="${inp.name}"]:checked`)].map(x => Number(x.value));
+    updateCheckButton(n);
+  }
+});
+
+examEl.addEventListener('click', e => {
+  const checkBtn = e.target.closest('.check-btn');
+  if(checkBtn){
+    checkQuestion(Number(checkBtn.dataset.n));
+    return;
+  }
+  const item = e.target.closest('.mitem');
+  if(!item || examEl.classList.contains('locked')) return;
+  if(item.classList.contains('blocked')) return;
+  const qn = item.dataset.q;
+  const q = byId[qn];
+  if(!q || q.type !== 'match') return;
+  const ans = answers[qn] = answers[qn] || {};
+
+  if(item.dataset.side === 'l'){
+    const lid = item.dataset.id;
+    selLeft[qn] = (selLeft[qn] === lid) ? null : lid;
+    drawLines(qn);
+  } else {
+    const rid = item.dataset.id;
+    const lid = selLeft[qn];
+    if(lid){
+      for(const k in ans) if(ans[k] === rid) delete ans[k];
+      ans[lid] = rid;
+      selLeft[qn] = null;
+      drawLines(qn);
+    } else {
+      let origen = null;
+      for(const k in ans) if(ans[k] === rid) origen = k;
+      if(origen){ delete ans[origen]; drawLines(qn); }
+    }
+  }
+});
+
+/* ================== CALIFICACIÓN ================== */
+function isCorrect(q, ans){
+  if(q.type === 'single'){
+    if(ans === undefined || ans === null) return false;
+    return ans === q.correct || (q.alsoAccept || []).includes(ans);
+  }
+  if(q.type === 'multi'){
+    if(!Array.isArray(ans) || ans.length !== q.correct.length) return false;
+    const firma = a => [...a].sort((x,y) => x-y).join(',');
+    const validas = [q.correct, ...(q.altCorrect || [])].map(firma);
+    return validas.includes(firma(ans));
+  }
+  if(q.type === 'match'){
+    if(!ans) return false;
+    return q.left.every(l => ans[l.id] === q.correct[l.id]);
+  }
+  return false;
+}
+
+function rightText(q, rid){ const r = q.right.find(x => x.id === rid); return r ? r.t : ''; }
+
+function answerText(q){
+  if(q.type === 'single') return q.options[q.correct];
+  if(q.type === 'multi')  return q.correct.map(i => '• ' + q.options[i]).join('<br>');
+  return q.left.map(l => '• <b>' + l.t + '</b> → ' + rightText(q, q.correct[l.id])).join('<br>');
+}
+
+function userAnswerText(q, ans){
+  if(ans === undefined || ans === null || (Array.isArray(ans) && ans.length === 0) || (q.type === 'match' && Object.keys(ans || {}).length === 0))
+    return '<i>sin responder</i>';
+  if(q.type === 'single') return q.options[ans];
+  if(q.type === 'multi')  return ans.map(i => '• ' + q.options[i]).join('<br>');
+  return Object.keys(ans).map(lid => {
+    const l = q.left.find(x => x.id === lid);
+    return '• ' + (l ? l.t : lid) + ' → ' + rightText(q, ans[lid]);
+  }).join('<br>');
+}
+
+function grade(){
+  let aciertos = 0;
+  const falladas = [];
+
+  activeIds.forEach(id => {
+    const q = byId[id];
+    const ok = isCorrect(q, answers[id]);
+    applyFeedback(id, ok);
+    if(ok) aciertos++; else falladas.push(id);
+  });
+
+  examEl.classList.add('locked');
+  examEl.querySelectorAll('input').forEach(i => i.disabled = true);
+  examEl.querySelectorAll('.check-btn').forEach(b => b.remove());
+
+  const total = activeIds.length;
+  const pct = Math.round(aciertos * 100 / total);
+
+  let html = `<h2>Resultado</h2>
+    <div class="score">${aciertos} / ${total} <small>(${pct}%)</small></div>`;
+
+  if(falladas.length === 0){
+    html += `<p style="margin:10px 0 0;color:#1a7f37;font-weight:600">¡Perfecto! No fallaste ninguna pregunta. 🎉</p>`;
+  } else {
+    html += `<p style="margin:10px 0 0;color:#8c1020;font-weight:600">Fallaste ${falladas.length} pregunta(s). Repásalas abajo o pulsa "Repetir solo las fallidas".</p>
+      <div class="list">` + falladas.map(id => {
+        const q = byId[id];
+        return `<div class="wcard"><b>Pregunta ${id}.</b> ${q.text}<br>
+          <b>Tu respuesta:</b> ${userAnswerText(q, answers[id])}<br>
+          <b>Correcta:</b> ${answerText(q)}</div>`;
+      }).join('') + `</div>`;
+  }
+  summaryEl.innerHTML = html;
+  summaryEl.style.display = 'block';
+
+  actionsEl.innerHTML = '';
+  if(falladas.length){
+    const b1 = document.createElement('button');
+    b1.textContent = `Repetir solo las fallidas (${falladas.length})`;
+    b1.onclick = () => startExam(falladas);
+    actionsEl.appendChild(b1);
+  }
+  const b2 = document.createElement('button');
+  b2.className = 'sec';
+  b2.textContent = 'Reiniciar examen completo';
+  b2.onclick = () => {
+    if(hasAnswers() && !confirm('Se reiniciará el examen actual. ¿Continuar?')) return;
+    startExam(getFilteredIds());
+  };
+  actionsEl.appendChild(b2);
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ================== INICIO ================== */
+const counts = {
+  all: QUESTIONS.length,
+  match: QUESTIONS.filter(q => q.type === 'match').length,
+  single: QUESTIONS.filter(q => q.type === 'single').length,
+  multi: QUESTIONS.filter(q => q.type === 'multi').length
+};
+filterEl.querySelector('option[value="all"]').textContent    = `Todas (${counts.all})`;
+filterEl.querySelector('option[value="match"]').textContent  = `Solo relacionar (${counts.match})`;
+filterEl.querySelector('option[value="single"]').textContent = `Solo opción simple (${counts.single})`;
+filterEl.querySelector('option[value="multi"]').textContent  = `Solo opción múltiple (${counts.multi})`;
+
+startExam(currentSet);
+</script>
+</body>
+</html>
