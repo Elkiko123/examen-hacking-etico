@@ -298,8 +298,9 @@ function renderQuestion(q){
   let inner = '';
   if(q.type === 'single' || q.type === 'multi'){
     const tipo = q.type === 'single' ? 'radio' : 'checkbox';
-    inner = '<div class="opts">' + q.options.map((o,i) =>
-      `<label class="opt"><input type="${tipo}" name="q${q.n}" value="${i}"><span>${o}</span></label>`
+    const orden = shuffle(q.options.map((_, i) => i));   // orden aleatorio de respuestas; value conserva el índice original
+    inner = '<div class="opts">' + orden.map(i =>
+      `<label class="opt"><input type="${tipo}" name="q${q.n}" value="${i}"><span>${q.options[i]}</span></label>`
     ).join('') + '</div>';
   } else {
     inner = renderMatch(q);
@@ -320,7 +321,7 @@ function renderQuestion(q){
 }
 
 function renderMatch(q){
-  const orden = q.rightOrder || q.right.map(r => r.id);
+  const orden = shuffle(q.rightOrder || q.right.map(r => r.id));   // orden aleatorio de respuestas
   const L = q.left.map(l =>
     `<div class="mitem" data-side="l" data-id="${l.id}" data-q="${q.n}">${l.t}</div>`).join('');
   const R = orden.map(rid => {
